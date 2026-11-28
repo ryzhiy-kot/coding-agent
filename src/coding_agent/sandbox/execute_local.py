@@ -7,7 +7,7 @@ import time
 import uuid
 from pathlib import Path
 
-from ..config.settings import get_config
+from ..config.settings import SandboxConfig, get_config
 from ..schemas.artifacts import ArtifactRef
 from ..schemas.financial import CodeExecInput, CodeExecResult
 
@@ -19,8 +19,8 @@ class SandboxError(Exception):
 class LocalSandboxExecutor:
     """Local sandboxed execution with import restrictions and artifact handling."""
 
-    def __init__(self):
-        self.config = get_config().sandbox
+    def __init__(self, config: SandboxConfig | None = None):
+        self.config = config or get_config().sandbox
         self.storage = get_config().storage
         self.workdir = Path(self.config.workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)

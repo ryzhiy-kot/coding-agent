@@ -76,8 +76,38 @@ class StorageConfig(BaseModel):
 class VertexConfig(BaseModel):
     project: str = Field(default="your-project")
     location: str = Field(default="us-central1")
-    root_model: str = Field(default="google-gla:gemini-2.5-flash")
-    analyst_model: str = Field(default="google-gla:gemini-2.5-pro")
+    root_model: str = Field(default="gemini-2.5-flash")
+    analyst_model: str = Field(default="gemini-2.5-pro")
+
+
+class RoleModelConfig(BaseModel):
+    provider: str = Field(default="gemini")
+    model: str
+
+
+class UnslothConfig(BaseModel):
+    base_url: str = Field(default="http://127.0.0.1:8888/v1")
+
+
+class ProvidersConfig(BaseModel):
+    roles: dict[str, RoleModelConfig] = Field(
+        default_factory=lambda: {
+            "conversation": RoleModelConfig(model="gemini-2.5-flash"),
+            "root": RoleModelConfig(model="gemini-2.5-flash"),
+            "quant_developer": RoleModelConfig(model="gemini-2.5-pro"),
+            "analyst": RoleModelConfig(model="gemini-2.5-pro"),
+            "fact_checker": RoleModelConfig(model="gemini-2.5-flash"),
+            "report_writer": RoleModelConfig(model="gemini-2.5-flash"),
+        }
+    )
+    unsloth: UnslothConfig = Field(default_factory=UnslothConfig)
+
+
+class RuntimeConfig(BaseModel):
+    state_dir: str = Field(default="data")
+    host: str = Field(default="127.0.0.1")
+    port: int = Field(default=8765)
+    tick_seconds: float = Field(default=5.0)
 
 
 class AppConfig(BaseModel):
@@ -86,6 +116,8 @@ class AppConfig(BaseModel):
     sandbox: SandboxConfig = Field(default_factory=SandboxConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     vertex: VertexConfig = Field(default_factory=VertexConfig)
+    providers: ProvidersConfig = Field(default_factory=ProvidersConfig)
+    runtime: RuntimeConfig = Field(default_factory=RuntimeConfig)
 
 
 def get_config() -> AppConfig:

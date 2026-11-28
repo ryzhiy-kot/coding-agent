@@ -95,7 +95,7 @@ async def execute_python(
 
 
 async def delegate_to_financial_analyst(
-    _ctx: RunContext,
+    ctx: RunContext,
     query: str,
     context: dict[str, Any] | None = None,
 ) -> AnalystReport:
@@ -103,7 +103,7 @@ async def delegate_to_financial_analyst(
     from . import get_financial_analyst
 
     analyst = get_financial_analyst()
-    result = await analyst.run(query, deps=context or {})
+    result = await analyst.run(query, deps=context or {}, usage=ctx.usage)
     return result.output
 
 
@@ -126,7 +126,7 @@ async def discover_apis_tool(_ctx: RunContext) -> dict[str, Any]:
 
 
 async def delegate_to_fact_checker(
-    _ctx: RunContext,
+    ctx: RunContext,
     query: str,
     context: dict[str, Any] | None = None,
 ) -> str:
@@ -134,12 +134,12 @@ async def delegate_to_fact_checker(
     from . import get_fact_checker
 
     checker = get_fact_checker()
-    result = await checker.run(query, deps=context or {})
+    result = await checker.run(query, deps=context or {}, usage=ctx.usage)
     return str(result.output)
 
 
 async def delegate_to_report_writer(
-    _ctx: RunContext,
+    ctx: RunContext,
     query: str,
     context: dict[str, Any] | None = None,
 ) -> str:
@@ -147,5 +147,5 @@ async def delegate_to_report_writer(
     from . import get_report_writer
 
     writer = get_report_writer()
-    result = await writer.run(query, deps=context or {})
+    result = await writer.run(query, deps=context or {}, usage=ctx.usage)
     return str(result.output)
