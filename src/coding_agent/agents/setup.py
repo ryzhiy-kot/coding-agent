@@ -1,29 +1,23 @@
 """Agent setup with pydantic_ai and Vertex AI."""
 
 from pydantic_ai import Agent
-from pydantic_ai.models.google import GoogleModel
-from pydantic_ai.providers.google import GoogleProvider
+from pydantic_ai.models import Model
 
-from ..config.settings import get_config
+from ..config.providers import build_model
 from ..schemas.financial import AnalystReport
 from .financial_analyst import FINANCIAL_ANALYST_SYSTEM_PROMPT
 from .roles import CODER_PROMPT, FACT_CHECKER_PROMPT, REPORT_WRITER_PROMPT
 from .root import ROOT_AGENT_SYSTEM_PROMPT
 
 
-def create_financial_analyst_agent() -> Agent:
+def create_financial_analyst_agent(model: Model | None = None) -> Agent:
     """Create Financial Analyst/Coder subagent."""
-    config = get_config()
-    provider = GoogleProvider(
-        project=config.vertex.project_id, location=config.vertex.location
-    )
-    model = GoogleModel(config.vertex.analyst_model, provider=provider)
-
     agent = Agent(
-        model=model,
+        model=model or build_model("analyst"),
         system_prompt=FINANCIAL_ANALYST_SYSTEM_PROMPT + "\n\n" + CODER_PROMPT,
         output_type=AnalystReport,
         retries=2,
+        name="financial_analyst",
     )
     from ..tools.financial_tools import (
         bq_safe_query,
@@ -45,18 +39,13 @@ def create_financial_analyst_agent() -> Agent:
     return agent
 
 
-def create_fact_checker_agent() -> Agent:
+def create_fact_checker_agent(model: Model | None = None) -> Agent:
     """Create Fact Checker/Reviewer subagent."""
-    config = get_config()
-    provider = GoogleProvider(
-        project=config.vertex.project_id, location=config.vertex.location
-    )
-    model = GoogleModel(config.vertex.root_model, provider=provider)
-
     agent = Agent(
-        model=model,
+        model=model or build_model("fact_checker"),
         system_prompt=FACT_CHECKER_PROMPT,
         retries=2,
+        name="fact_checker",
     )
     from ..tools.financial_tools import get_artifact_metadata
 
@@ -64,34 +53,23 @@ def create_fact_checker_agent() -> Agent:
     return agent
 
 
-def create_report_writer_agent() -> Agent:
+def create_report_writer_agent(model: Model | None = None) -> Agent:
     """Create Report Writer subagent."""
-    config = get_config()
-    provider = GoogleProvider(
-        project=config.vertex.project_id, location=config.vertex.location
-    )
-    model = GoogleModel(config.vertex.root_model, provider=provider)
-
-    agent = Agent(
-        model=model,
+    return Agent(
+        model=model or build_model("report_writer"),
         system_prompt=REPORT_WRITER_PROMPT,
         retries=2,
+        name="report_writer",
     )
-    return agent
 
 
-def create_root_agent() -> Agent:
+def create_root_agent(model: Model | None = None) -> Agent:
     """Create Root orchestrator agent - NO code execution."""
-    config = get_config()
-    provider = GoogleProvider(
-        project=config.vertex.project_id, location=config.vertex.location
-    )
-    model = GoogleModel(config.vertex.root_model, provider=provider)
-
     agent = Agent(
-        model=model,
+        model=model or build_model("root"),
         system_prompt=ROOT_AGENT_SYSTEM_PROMPT,
         retries=2,
+        name="root",
     )
     from ..tools.financial_tools import (
         delegate_to_fact_checker,

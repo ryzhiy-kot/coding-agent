@@ -4,7 +4,10 @@ Financial analyst agent with code execution, integrated with pydantic_ai and Goo
 
 ## Architecture
 
-- **Root Agent**: Orchestrator that routes requests to specialists
+- **Conversation Agent**: User-facing agent that owns history, clarifies intent, and manages Tasks
+- **Root Agent**: Orchestrator that routes requests to specialists; retained as a callable analysis flow
+- **Quant Developer Agent**: Drafts and verifies deterministic Python jobs and artifacts
+- **Task Runtime**: File-backed Drafts, Definitions, Tasks, cron scheduling, and attempt records
 - **Financial Analyst Agent**: Specialized subagent for PnL investigation with cost/token awareness
 - **Tool-First Access**: Data retrieved via typed tools, large results go to artifacts
 - **Guardrailed BigQuery**: Dry-run, caps, templates, no SELECT *
@@ -19,6 +22,8 @@ Financial analyst agent with code execution, integrated with pydantic_ai and Goo
   - [0002 - Guardrailed BigQuery Access](docs/adr/0002-guardrailed-bq-access.md)
   - [0003 - Sandboxed Python Code Execution](docs/adr/0003-sandboxed-code-execution.md)
   - [0004 - Root Agent + Financial Analyst Subagent](docs/adr/0004-root-plus-financial-analyst-subagent.md)
+  - [0005 - Research Team Orchestration](docs/adr/0005-research-team-orchestration.md)
+  - [0006 - Conversation Agent, Quant Developer, and File-Backed Task Runtime](docs/adr/0006-conversation-agent-and-task-runtime.md)
 
 ## Setup
 
@@ -28,7 +33,19 @@ uv sync
 
 ## Usage
 
-See `src/coding_agent/agents/` for agent setup with pydantic_ai and Vertex AI.
+```bash
+uv run coding-agent chat --conversation-id daily
+uv run coding-agent --state-dir data daemon --port 8765
+uv run coding-agent task list
+uv run coding-agent provider check --role conversation
+```
+
+Use `--provider gemini|unsloth` and `--model MODEL` for experiments. For Unsloth, set
+`UNSLOTH_STUDIO_AUTH_TOKEN` in the environment; the token is never stored in config.
+
+State is file-based under `data/`: conversations, drafts, frozen definition versions,
+Tasks with attempts, and artifacts. A Task references a Definition version plus parameters;
+recurring jobs run only after a draft is verified and explicitly approved.
 
 ## Handoff & Tool Wiring
 

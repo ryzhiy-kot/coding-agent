@@ -19,6 +19,8 @@ from .financial_tools import (
 _financial_analyst_instance = None
 _fact_checker_instance = None
 _report_writer_instance = None
+_quant_developer_instance = None
+_root_instance = None
 
 
 def get_financial_analyst():
@@ -51,6 +53,24 @@ def get_report_writer():
     return _report_writer_instance
 
 
+def get_quant_developer():
+    from ..agents.quant_developer import create_quant_developer_agent
+
+    global _quant_developer_instance
+    if _quant_developer_instance is None:
+        _quant_developer_instance = create_quant_developer_agent()
+    return _quant_developer_instance
+
+
+def get_root_agent():
+    from ..agents.setup import create_root_agent
+
+    global _root_instance
+    if _root_instance is None:
+        _root_instance = create_root_agent()
+    return _root_instance
+
+
 __all__ = [
     "bq_safe_query",
     "delegate_to_fact_checker",
@@ -66,6 +86,8 @@ __all__ = [
     "get_fact_checker",
     "get_financial_analyst",
     "get_pnl_daily_summary",
+    "get_quant_developer",
     "get_report_writer",
+    "get_root_agent",
     "search_news",
 ]
